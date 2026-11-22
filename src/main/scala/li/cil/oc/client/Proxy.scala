@@ -67,7 +67,9 @@ private[oc] class Proxy(modBus: IEventBus) extends CommonProxy(modBus) {
   @SubscribeEvent
   def onRegisterRenderers(e: EntityRenderersEvent.RegisterRenderers): Unit = {
     e.registerEntityRenderer(EntityTypes.DRONE.get(), ctx => new DroneRenderer(ctx))
-    e.registerEntityRenderer(EntityTypes.TRAIN_ROBOT.get(), ctx => new TrainRobotRenderer(ctx))
+    if (EntityTypes.TRAIN_ROBOT != null) {
+      e.registerEntityRenderer(EntityTypes.TRAIN_ROBOT.get(), ctx => new TrainRobotRenderer(ctx))
+    }
 
     BlockEntityRenderers.register(BlockEntityTypes.ADAPTER.get(), AdapterRenderer)
     BlockEntityRenderers.register(BlockEntityTypes.ASSEMBLER.get(), AssemblerRenderer)

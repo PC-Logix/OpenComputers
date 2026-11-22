@@ -3,7 +3,7 @@ package li.cil.oc.common.block
 import li.cil.oc.Settings
 import li.cil.oc.common.blockentity
 import li.cil.oc.common.blockentity.BlockEntityTypes
-import li.cil.oc.common.entity.TrainRobot
+import li.cil.oc.common.entity.{EntityTypes, TrainRobot}
 import li.cil.oc.common.init.OCBlocks
 import li.cil.oc.common.item.data.RobotData
 import li.cil.oc.common.menu.MenuTypes
@@ -145,7 +145,7 @@ class RobotProxy(props: Properties) extends RedstoneAware(props) with traits.Sta
   // ----------------------------------------------------------------------- //
 
   override def localOnBlockActivated(world: World, pos: BlockPos, player: PlayerEntity, hand: Hand, heldItem: ItemStack, side: Direction, hitX: Float, hitY: Float, hitZ: Float): Boolean = {
-    if (!player.isCrouching && TrainRobot.isHat(heldItem)) {
+    if (!player.isCrouching && EntityTypes.TRAIN_ROBOT != null && TrainRobot.isHat(heldItem)) {
       if (!world.isClientSide) {
         world.getBlockEntity(pos) match {
           case proxy: blockentity.RobotProxy if TrainRobot.replaceRobot(world, pos, player.getYRot, proxy) =>

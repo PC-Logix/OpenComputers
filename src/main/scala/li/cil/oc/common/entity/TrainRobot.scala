@@ -22,6 +22,7 @@ object TrainRobot {
   }
 
   def replaceRobot(level: Level, pos: BlockPos, yaw: Float, proxy: li.cil.oc.common.blockentity.RobotProxy): Boolean = {
+    if (EntityTypes.TRAIN_ROBOT == null) return false
     val entity = EntityTypes.TRAIN_ROBOT.get().create(level)
     if (entity == null) return false
 
