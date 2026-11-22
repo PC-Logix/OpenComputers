@@ -8,13 +8,13 @@ import li.cil.oc.server.component.DebugCard
 import li.cil.oc.server.component.DebugCard.AccessContext
 import li.cil.oc.util.InternetFilteringRule
 import net.neoforged.fml.loading.FMLPaths
-import org.apache.commons.codec.binary.Hex
 import org.apache.maven.artifact.versioning.{DefaultArtifactVersion, VersionRange}
 
 import java.io._
 import java.nio.charset.StandardCharsets
 import java.nio.file.Paths
 import java.security.SecureRandom
+import java.util.HexFormat
 import java.util.UUID
 import scala.collection.mutable
 import scala.io.{Codec, Source}
@@ -746,7 +746,7 @@ object Settings {
       private def generateNonce(): String = {
         val buf = new Array[Byte](16)
         rng.nextBytes(buf)
-        new String(Hex.encodeHex(buf, true))
+        HexFormat.of().formatHex(buf)
       }
 
       def nonce(player: String) = values.get(player.toLowerCase)
