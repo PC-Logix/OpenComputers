@@ -233,28 +233,14 @@ dependencies {
         }
     }
 
-    // The data card uses this decoder instead of the JDK Base64 intrinsic.
-    jarJar(implementation(group: "commons-codec", name: "commons-codec")) {
-        version {
-            strictly "[1.16.0,)"
-            prefer "1.16.0"
-        }
-    }
+    // The data card and filesystem need these on dedicated servers. Embed and
+    // relocate them so they cannot duplicate Minecraft's named modules.
+    embedded("commons-codec:commons-codec:1.16.0")
+    embedded("commons-io:commons-io:2.15.1")
 
-    // These are used by runtime code (and commons-lang3 by the public IMC API).
-    // Bundle them so dedicated servers do not depend on Minecraft's library list.
-    jarJar(implementation(group: "commons-io", name: "commons-io")) {
-        version {
-            strictly "[2.15.1,)"
-            prefer "2.15.1"
-        }
-    }
-    jarJar(api(group: "org.apache.commons", name: "commons-lang3")) {
-        version {
-            strictly "[3.14.0,)"
-            prefer "3.14.0"
-        }
-    }
+    // IMC exposes Pair in the public API. Use the Minecraft-provided module
+    // instead of adding another copy to NeoForge's module graph.
+    api("org.apache.commons:commons-lang3:3.14.0")
 
     // Every build uses the checksummed GitHub Releases by default. A caller may
     // supply explicit directories to test a candidate artifact before release.
@@ -491,7 +477,7 @@ tasks.named('jar', Jar).configure {
     // Relocate the bundled runtime and all compiled references to it so an
     // older ScalableCatsForce installation can continue serving other mods.
     doLast {
-        li.cil.oc.build.RelocateScalaJar.relocate(archiveFile.get().asFile.toPath())
+        li.cil.oc.build.RelocateEmbeddedJar.relocate(archiveFile.get().asFile.toPath())
     }
 
 //    finalizedBy 'reobfJar'
