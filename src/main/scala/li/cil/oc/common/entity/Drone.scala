@@ -43,6 +43,9 @@ import java.util.UUID
 import scala.jdk.CollectionConverters._
 
 object Drone {
+  // Force accessor registration before the first Entity constructor creates its data builder.
+  def initializeDataAccessors(): Unit = ()
+
   val DataRunning: EntityDataAccessor[lang.Boolean] = SynchedEntityData.defineId(classOf[Drone], EntityDataSerializers.BOOLEAN)
   val DataTargetX: EntityDataAccessor[lang.Float] = SynchedEntityData.defineId(classOf[Drone], EntityDataSerializers.FLOAT)
   val DataTargetY: EntityDataAccessor[lang.Float] = SynchedEntityData.defineId(classOf[Drone], EntityDataSerializers.FLOAT)

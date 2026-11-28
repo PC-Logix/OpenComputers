@@ -4,7 +4,7 @@ import li.cil.oc.client.ColorHandler
 import li.cil.oc.common.blockentity.BlockEntityTypes
 import li.cil.oc.common.condition.ContentConditions
 import li.cil.oc.common.datacomponents.OCComponents
-import li.cil.oc.common.entity.EntityTypes
+import li.cil.oc.common.entity.{Drone, EntityTypes}
 import li.cil.oc.common.init.{OCBlocks, OCItems}
 import li.cil.oc.common.menu.MenuTypes
 import li.cil.oc.common.VillageContent
@@ -75,6 +75,7 @@ class OpenComputers(modBus: IEventBus, modContainer: ModContainer) {
   LootConditions.init(modBus)
   LootFunctions.init(modBus)
   VillageContent.init(modBus)
+  Drone.initializeDataAccessors()
   EntityTypes.ENTITY_TYPES.register(modBus)
   modBus.addListener(EntityTypes.onAttributeCreation)
   MenuTypes.MENU.register(modBus)
