@@ -1,7 +1,7 @@
 local keyboard = {pressedChars = {}, pressedCodes = {}}
 
 -- these key definitions are only a subset of all the defined keys
--- __index loads all key data from /lib/tools/keyboard_full.lua (only once)
+-- __index loads all key data from /lib/core/full_keyboard.lua (only once)
 -- new key metadata should be added here if required for boot
 keyboard.keys = {
   c               = 0x2E,
