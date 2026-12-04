@@ -170,7 +170,7 @@ object WirelessNetwork {
         val z = (origin.z + v.z * rGap + side.z * rSide + top.z * rTop).toInt
         val blockPos = BlockPosition(x, y, z, world)
         if (world.isLoaded(blockPos)) Option(world.getBlock(blockPos)) match {
-          case Some(block) => hardness += block.getBlockHardness(blockPos)
+          case Some(block) => hardness += math.max(0, block.getBlockHardness(blockPos))
           case _ =>
         }
       }
@@ -179,7 +179,8 @@ object WirelessNetwork {
       hardness *= gap / samples
 
       // See if we have enough power to overcome the obstructions.
-      (strength - gap > hardness, strength - gap -hardness)
+      val remainingStrength = strength - gap - hardness
+      (remainingStrength > 0, remainingStrength)
     }
     else (true, strength)
   }
