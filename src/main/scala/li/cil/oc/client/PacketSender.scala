@@ -3,6 +3,7 @@ package li.cil.oc.client
 import li.cil.oc.Settings
 import li.cil.oc.common.CompressedPacketBuilder
 import li.cil.oc.common.PacketType
+import li.cil.oc.common.FileDrop
 import li.cil.oc.common.SimplePacketBuilder
 import li.cil.oc.common.menu
 import li.cil.oc.common.entity.Drone
@@ -16,6 +17,16 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.sounds.SoundEvents
 
 object PacketSender {
+  def sendFileDrop(address: String, name: String, data: Array[Byte]): Unit = {
+    if (!FileDrop.validName(name) || data.length > FileDrop.MaxFileSize) return
+    val pb = new CompressedPacketBuilder(PacketType.FileDrop)
+    pb.writeUTF(address)
+    pb.writeUTF(name)
+    pb.writeInt(data.length)
+    pb.write(data)
+    pb.sendToServer()
+  }
+
   // Timestamp after which the next clipboard message may be sent. Used to
   // avoid spamming large packets on key repeat.
   protected var clipboardCooldown = 0L

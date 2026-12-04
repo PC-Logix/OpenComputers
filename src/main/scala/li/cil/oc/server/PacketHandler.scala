@@ -10,6 +10,7 @@ import li.cil.oc.api.machine.Machine
 import li.cil.oc.api.network.Connector
 import li.cil.oc.common.Advancement
 import li.cil.oc.common.PacketType
+import li.cil.oc.common.FileDrop
 import li.cil.oc.common.component.{RackKVM => RackKVMComponent, RemoteTerminalHost, TextBuffer}
 import li.cil.oc.common.menu
 import li.cil.oc.common.entity.Drone
@@ -66,6 +67,7 @@ object PacketHandler extends CommonPacketHandler {
       case PacketType.KeyUp => onKeyUp(p)
       case PacketType.TextInput => onTextInput(p)
       case PacketType.Clipboard => onClipboard(p)
+      case PacketType.FileDrop => onFileDrop(p)
       case PacketType.MachineItemStateRequest => onMachineItemStateRequest(p)
       case PacketType.MouseClickOrDrag => onMouseClick(p)
       case PacketType.MouseScroll => onMouseScroll(p)
@@ -288,6 +290,20 @@ object PacketHandler extends CommonPacketHandler {
     ComponentTracker.get(p.player.level, address) match {
       case Some(buffer: api.internal.TextBuffer) if canInteractWith(buffer, p.player) => buffer.clipboard(copy, p.player)
       case _ => // Invalid Packet
+    }
+  }
+
+  def onFileDrop(p: PacketParser): Unit = {
+    val address = p.readUTF()
+    val name = p.readUTF()
+    val length = p.readInt()
+    if (!FileDrop.validName(name) || length < 0 || length > FileDrop.MaxFileSize) return
+    ComponentTracker.get(p.player.level, address) match {
+      case Some(buffer: TextBuffer) if canInteractWith(buffer, p.player) =>
+        val data = new Array[Byte](length)
+        p.readFully(data)
+        buffer.fileDrop(name, data, p.player)
+      case _ => // Invalid packet.
     }
   }
 
