@@ -10,6 +10,15 @@ shell.prime()
 if #args == 0 then
   local has_profile
   local input_handler = {hint = sh.hintHandler}
+  function input_handler:fileDropNotice(message, failed)
+    local index = self.index
+    self:move(-index)
+    local output = failed and io.stderr or io.stdout
+    output:write("\r\27[J", message, "\n")
+    io.write(sh.expand(os.getenv("PS1") or "$ "), self.data)
+    self.index = self.len
+    self:move(index - self.len)
+  end
   while true do
     if io.stdin.tty and io.stdout.tty then
       if not has_profile then -- first time run AND interactive
