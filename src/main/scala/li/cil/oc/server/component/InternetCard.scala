@@ -382,7 +382,12 @@ object InternetCard {
       b(8) == 0 && b(9) == 0 && b(10) == 0 && b(11) == 0
   }
 
-  private def extractNAT64EmbeddedAddress(addr: Inet6Address): Inet4Address = {
+  private def isIPv4MappedAddress(addr: Inet6Address): Boolean = {
+    val b = addr.getAddress
+    b.take(10).forall(_ == 0) && b(10) == 0xff.toByte && b(11) == 0xff.toByte
+  }
+
+  private def extractLastIPv4Address(addr: Inet6Address): Inet4Address = {
     val b = addr.getAddress
     InetAddress.getByAddress(Array(b(12), b(13), b(14), b(15))).asInstanceOf[Inet4Address]
   }
@@ -404,9 +409,11 @@ object InternetCard {
             }
           }
 
-          // As above, but with NAT64 addresses.
-          if (isNAT64Address(inet6Address)) {
-            val inet4in6Address = extractNAT64EmbeddedAddress(inet6Address)
+          // DNS may return IPv4-mapped IPv6 addresses, even though Java normalizes
+          // the same address to IPv4 when it is specified literally.
+          // NAT64 addresses also carry the IPv4 address in their last four bytes.
+          if (isNAT64Address(inet6Address) || isIPv4MappedAddress(inet6Address)) {
+            val inet4in6Address = extractLastIPv4Address(inet6Address)
             if (!rules.map(r => r.apply(inet4in6Address, host)).collectFirst({ case Some(r) => r }).getOrElse(true)) {
               return false
             }

@@ -40,7 +40,7 @@ object PotionProvider extends ScalaProvider("c29e4eec-5a46-479a-9b3d-ad0f06da784
       case potionBehavior: PotionBehavior =>
         val key = potionBehavior.effect.key()
         if (key != null) {
-          nbt.putString("potionId", key.toString)
+          nbt.putString("potionId", key.location().toString)
         } else {
           nbt.putString("potionId", "minecraft:empty")
         }
@@ -49,8 +49,18 @@ object PotionProvider extends ScalaProvider("c29e4eec-5a46-479a-9b3d-ad0f06da784
   }
 
   override def readBehaviorFromNBT(player: Player, nbt: CompoundTag) = {
-    val potionId = nbt.getString("potionId")
-    new PotionBehavior(BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.tryParse(potionId)).orElseThrow(), player)
+    val savedId = nbt.getString("potionId")
+    // 1.9.4-5 saved the ResourceKey's string instead of its location.
+    val legacyPrefix = "ResourceKey[minecraft:mob_effect / "
+    val effectId = if (savedId.startsWith(legacyPrefix) && savedId.endsWith("]")) {
+      savedId.substring(legacyPrefix.length, savedId.length - 1)
+    } else savedId
+    val potionId = ResourceLocation.tryParse(effectId)
+    if (potionId == null) null
+    else {
+      val effect = BuiltInRegistries.MOB_EFFECT.getHolder(potionId)
+      if (effect.isPresent) new PotionBehavior(effect.get(), player) else null
+    }
   }
 
   class PotionBehavior(val effect: Holder.Reference[MobEffect], player: Player) extends AbstractBehavior(player) {

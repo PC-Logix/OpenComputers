@@ -3,6 +3,8 @@ package li.cil.oc.client.gui.traits
 import com.mojang.blaze3d.platform.InputConstants
 import li.cil.oc.api
 import li.cil.oc.client.{KeyBindings, Textures}
+import li.cil.oc.common.FileDrop
+import li.cil.oc.common.component.TextBuffer
 import li.cil.oc.integration.util.ItemSearch
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
@@ -10,9 +12,41 @@ import net.minecraft.client.gui.GuiGraphics
 import org.lwjgl.glfw.GLFW
 
 import java.util
+import java.nio.file.{Files, Path}
+import scala.jdk.CollectionConverters._
 import scala.collection.mutable
 
 trait InputBuffer extends DisplayBuffer {
+  override def onFilesDrop(paths: util.List[Path]): Unit = {
+    val target = buffer match {
+      case textBuffer: TextBuffer if hasKeyboard => textBuffer
+      case _ => return
+    }
+    val player = Minecraft.getInstance.player
+    for (path <- paths.asScala.take(FileDrop.MaxFiles)) {
+      val name = path.getFileName.toString
+      try {
+        if (FileDrop.validName(name) && Files.isRegularFile(path) && Files.size(path) <= FileDrop.MaxFileSize) {
+          val input = Files.newInputStream(path)
+          val data = try input.readNBytes(FileDrop.MaxFileSize + 1) finally input.close()
+          if (data.length <= FileDrop.MaxFileSize)
+            target.fileDrop(name, data, null)
+          else if (player != null)
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(s"Cannot upload $name (file grew beyond ${FileDrop.MaxFileSize / 1024} KiB)."), false)
+        }
+        else if (player != null) {
+          player.displayClientMessage(net.minecraft.network.chat.Component.literal(s"Cannot upload $name (files must be at most ${FileDrop.MaxFileSize / 1024} KiB)."), false)
+        }
+      }
+      catch {
+        case _: java.io.IOException if player != null =>
+          player.displayClientMessage(net.minecraft.network.chat.Component.literal(s"Cannot read $name."), false)
+      }
+    }
+    if (paths.size() > FileDrop.MaxFiles && player != null)
+      player.displayClientMessage(net.minecraft.network.chat.Component.literal(s"Only ${FileDrop.MaxFiles} files can be uploaded at once."), false)
+  }
+
   protected def buffer: api.internal.TextBuffer
 
   override protected def bufferColumns = if (buffer == null) 0 else buffer.getViewportWidth

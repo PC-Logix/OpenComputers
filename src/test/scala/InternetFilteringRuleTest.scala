@@ -6,7 +6,7 @@ import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 import org.scalatestplus.junit.JUnitRunner
 
-import java.net.InetAddress
+import java.net.{Inet6Address, InetAddress}
 import scala.io.{Codec, Source}
 
 @RunWith(classOf[JUnitRunner])
@@ -41,6 +41,19 @@ class InternetFilteringRuleTest extends AnyFunSpec with Matchers {
     it("should reject IPv6/IPv4 Address Embedding") {
       isUriBlacklisted("http://[0:0:0:0:0:ffff:127.0.0.1]") should be(true)
       isUriBlacklisted("http://[::ffff:127.0.0.1]") should be(true)
+    }
+    it("should reject IPv4-mapped IPv6 addresses returned by DNS") {
+      // InetAddress.getByName normalizes a literal mapped address to IPv4, but
+      // DNS can return the same bytes as an Inet6Address.
+      val privateOnlyConfig = ConfigFactory.parseString(
+        """internet.filteringRules = ["deny private", "allow all"]""").withFallback(config.getConfig("opencomputers"))
+      val privateOnlySettings = new Settings(privateOnlyConfig)
+      val mappedLoopback = Inet6Address.getByAddress(null,
+        Array.fill[Byte](10)(0) ++ Array[Byte](-1, -1, 127, 0, 0, 1), -1)
+      val mappedPrivate = Inet6Address.getByAddress(null,
+        Array.fill[Byte](10)(0) ++ Array[Byte](-1, -1, 192.toByte, 168.toByte, 1, 1), -1)
+      InternetCard.isRequestAllowed(privateOnlySettings, mappedLoopback, "mapped.example") should be(false)
+      InternetCard.isRequestAllowed(privateOnlySettings, mappedPrivate, "mapped.example") should be(false)
     }
     it("should reject an attempt to bypass using a decimal IP location") {
       isUriBlacklisted("http://2130706433") should be(true) // 127.0.0.1

@@ -15,14 +15,15 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
-/** Relocates the private Scala runtime embedded in the OpenComputers jar. */
-public final class RelocateScalaJar {
-    private static final String SCALA_PACKAGE = "scala";
-    private static final String RELOCATED_PACKAGE = "li.cil.oc.internal.scalalib";
-    private static final String SCALA_PATH = "scala/";
-    private static final String RELOCATED_PATH = "li/cil/oc/internal/scalalib/";
+/** Relocates private libraries embedded in the OpenComputers jar. */
+public final class RelocateEmbeddedJar {
+    private static final String[][] RELOCATIONS = {
+        {"scala", "li/cil/oc/internal/scalalib"},
+        {"org/apache/commons/codec", "li/cil/oc/internal/commons/codec"},
+        {"org/apache/commons/io", "li/cil/oc/internal/commons/io"}
+    };
 
-    private RelocateScalaJar() {
+    private RelocateEmbeddedJar() {
     }
 
     public static void relocate(final Path jar) throws IOException {
@@ -57,13 +58,7 @@ public final class RelocateScalaJar {
     }
 
     private static String relocatePath(final String path) {
-        if (path.equals(SCALA_PACKAGE)) {
-            return RELOCATED_PATH.substring(0, RELOCATED_PATH.length() - 1);
-        }
-        if (path.startsWith(SCALA_PATH)) {
-            return RELOCATED_PATH + path.substring(SCALA_PATH.length());
-        }
-        return path;
+        return relocateInternalName(path);
     }
 
     private static boolean isClassFile(final String path) {
@@ -91,19 +86,26 @@ public final class RelocateScalaJar {
     }
 
     private static String relocateInternalName(final String name) {
-        if (name.equals(SCALA_PACKAGE)) {
-            return RELOCATED_PACKAGE.replace('.', '/');
-        }
-        if (name.startsWith(SCALA_PATH)) {
-            return RELOCATED_PATH + name.substring(SCALA_PATH.length());
+        for (final String[] relocation : RELOCATIONS) {
+            if (name.equals(relocation[0])) {
+                return relocation[1];
+            }
+            if (name.startsWith(relocation[0] + "/")) {
+                return relocation[1] + name.substring(relocation[0].length());
+            }
         }
         return name;
     }
 
     private static String relocateClassNameString(final String value) {
-        final String scalaPackage = SCALA_PACKAGE + ".";
-        if (value.startsWith(scalaPackage)) {
-            return RELOCATED_PACKAGE + value.substring(SCALA_PACKAGE.length());
+        for (final String[] relocation : RELOCATIONS) {
+            if (value.startsWith(relocation[0] + "/")) {
+                return relocation[1] + value.substring(relocation[0].length());
+            }
+            final String source = relocation[0].replace('/', '.');
+            if (value.startsWith(source + ".")) {
+                return relocation[1].replace('/', '.') + value.substring(source.length());
+            }
         }
         return value;
     }

@@ -38,6 +38,9 @@ import scala.collection.convert.ImplicitConversionsToScala._
 import scala.collection.mutable
 
 class TextBuffer(val host: EnvironmentHost) extends AbstractManagedEnvironment with traits.TextBufferProxy with VideoRamRasterizer with DeviceInfo {
+  def fileDrop(name: String, data: Array[Byte], player: Player): Unit =
+    proxy.fileDrop(name, data, player)
+
   override val node = api.Network.newNode(this, Visibility.Network).
     withComponent("screen").
     withConnector().
@@ -715,6 +718,8 @@ object TextBuffer {
 
     def clipboard(value: String, player: Player): Unit
 
+    def fileDrop(name: String, data: Array[Byte], player: Player): Unit
+
     def mouseDown(x: Double, y: Double, button: Int, player: Player): Unit
 
     def mouseDrag(x: Double, y: Double, button: Int, player: Player): Unit
@@ -818,6 +823,11 @@ object TextBuffer {
     override def clipboard(value: String, player: Player): Unit = {
       debug(s"{type = clipboard}")
       ClientPacketSender.sendClipboard(nodeAddress, value)
+    }
+
+    override def fileDrop(name: String, data: Array[Byte], player: Player): Unit = {
+      if (!Strings.isNullOrEmpty(nodeAddress))
+        ClientPacketSender.sendFileDrop(nodeAddress, name, data)
     }
 
     override def mouseDown(x: Double, y: Double, button: Int, player: Player): Unit = {
@@ -959,6 +969,10 @@ object TextBuffer {
 
     override def clipboard(value: String, player: Player): Unit = {
       sendToKeyboards("keyboard.clipboard", player, value)
+    }
+
+    override def fileDrop(name: String, data: Array[Byte], player: Player): Unit = {
+      owner.node.sendToReachable("computer.checked_signal", player, "file_drop", name, data)
     }
 
     override def mouseDown(x: Double, y: Double, button: Int, player: Player): Unit = {

@@ -44,4 +44,23 @@ public interface WirelessEndpoint {
      *               point, for example.
      */
     void receivePacket(Packet packet, WirelessEndpoint sender);
+
+    /**
+     * Makes the endpoint receive a single packet with the strength left after
+     * traveling from the sender. The first block of separation is free;
+     * additional distance and sampled block hardness reduce the strength.
+     * This value can be used when forwarding the packet via
+     * {@link li.cil.oc.api.Network#sendWirelessPacket(WirelessEndpoint, double, Packet)}.
+     *
+     * @param packet the packet to receive.
+     * @param sender the endpoint that sent the message. This is not
+     *               necessarily the original sender of the packet, just
+     *               the last point it went through, such as an access
+     *               point, for example.
+     * @param remainingStrength the positive strength available for forwarding.
+     * @see #receivePacket(Packet, WirelessEndpoint)
+     */
+    default void receivePacket(Packet packet, WirelessEndpoint sender, double remainingStrength) {
+        receivePacket(packet, sender);
+    }
 }

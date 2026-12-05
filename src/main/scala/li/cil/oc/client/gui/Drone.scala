@@ -22,7 +22,7 @@ class Drone(state: menu.Drone, playerInventory: Inventory, name: Component)
 
   protected var powerButton: ImageButton = _
 
-  private val buffer = new TextBuffer(20, 2, new PackedColor.SingleBitFormat(0x33FF33))
+  private val buffer = new TextBuffer(10, 2, new PackedColor.SingleBitFormat(0x33FF33))
   private val bufferRenderer = new TextBufferRenderData {
     private var _dirty = true
 

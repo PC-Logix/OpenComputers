@@ -5,6 +5,7 @@ import li.cil.oc.api.fs.Label
 import li.cil.oc.api.network.{Analyzable, Visibility}
 import li.cil.oc.common.datacomponents.OCComponents
 import li.cil.oc.common.item.data.DriveData
+import li.cil.oc.common.item.SolidStateDrive
 import li.cil.oc.common.{Slot, menu}
 import li.cil.oc.server.component.FileSystem
 import li.cil.oc.server.{PacketSender => ServerPacketSender}
@@ -99,9 +100,10 @@ class Raid(pos: BlockPos, state: BlockState)
         drive.isUnmanaged = false
         drive.saveData(fsStack)
       })
+      val accessSound = if (items.forall(_.getItem.isInstanceOf[SolidStateDrive])) "ssd_access" else "hdd_access"
       val fs = api.FileSystem.asManagedEnvironment(
         api.FileSystem.fromSaveDirectory(id, wipeDisksAndComputeSpace, Settings.get.bufferChanges),
-        label, this, Settings.resourceDomain + ":hdd_access", 6).
+        label, this, Settings.resourceDomain + ":" + accessSound, 6).
         asInstanceOf[FileSystem]
       fs.node.loadData(DataComponentMap.builder()
         .set(OCComponents.ADDRESS, id)

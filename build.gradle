@@ -233,6 +233,15 @@ dependencies {
         }
     }
 
+    // The data card and filesystem need these on dedicated servers. Embed and
+    // relocate them so they cannot duplicate Minecraft's named modules.
+    embedded("commons-codec:commons-codec:1.16.0")
+    embedded("commons-io:commons-io:2.15.1")
+
+    // IMC exposes Pair in the public API. Use the Minecraft-provided module
+    // instead of adding another copy to NeoForge's module graph.
+    api("org.apache.commons:commons-lang3:3.14.0")
+
     // Every build uses the checksummed GitHub Releases by default. A caller may
     // supply explicit directories to test a candidate artifact before release.
     def runtimeDependenciesDirectory = layout.buildDirectory.dir('runtime-dependencies').get().asFile
@@ -468,7 +477,7 @@ tasks.named('jar', Jar).configure {
     // Relocate the bundled runtime and all compiled references to it so an
     // older ScalableCatsForce installation can continue serving other mods.
     doLast {
-        li.cil.oc.build.RelocateScalaJar.relocate(archiveFile.get().asFile.toPath())
+        li.cil.oc.build.RelocateEmbeddedJar.relocate(archiveFile.get().asFile.toPath())
     }
 
 //    finalizedBy 'reobfJar'
