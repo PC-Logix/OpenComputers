@@ -20,6 +20,8 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
+import net.neoforged.fml.ModList;
+import li.cil.oc.integration.extremereactors.ExtremeReactorsPorts;
 
 public final class EventHandlerHelper {
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
@@ -28,6 +30,14 @@ public final class EventHandlerHelper {
         // the network can discover adjacent environments again.
         BlockEntityTypes.BLOCK_ENTITY_TYPES.getEntries().forEach(type ->
                 registerOpenComputersCapabilities(event, type.get()));
+
+        if (ModList.get().isLoaded("bigreactors") && !ExtremeReactorsPorts.hasNativeIntegration()) {
+            for (String name : new String[]{"reactorcomputerport", "turbinecomputerport", "energizercomputerport"}) {
+                BlockEntityType<?> type = BuiltInRegistries.BLOCK_ENTITY_TYPE.get(
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("bigreactors", name));
+                if (type != null) registerExternalEnvironmentCapability(event, type);
+            }
+        }
 
         /*
         event.registerBlockEntity(NeoCapabilities.FluidHandler.BLOCK, TileEntityTypes.ROBOT.get(),
@@ -55,6 +65,12 @@ public final class EventHandlerHelper {
                 );
             }
         });
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void registerExternalEnvironmentCapability(RegisterCapabilitiesEvent event, BlockEntityType<?> type) {
+        event.registerBlockEntity(li.cil.oc.common.Capabilities.EnvironmentCapability(), (BlockEntityType) type,
+                (blockEntity, side) -> ExtremeReactorsPorts.get(blockEntity));
     }
 
     private static <BE extends BlockEntity> void registerOpenComputersCapabilities(

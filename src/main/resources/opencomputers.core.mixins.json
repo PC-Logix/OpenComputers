@@ -10,7 +10,8 @@
     "accessor.AbstractContainerScreenAccess"
   ],
   "mixins": [
-    "CreativeModeTabMixin"
+    "CreativeModeTabMixin",
+    "ExtremeReactorsPortLifecycleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -11,10 +11,15 @@ if #args == 0 then
   local has_profile
   local input_handler = {hint = sh.hintHandler}
   function input_handler:fileDropNotice(message, failed)
+    -- The input loop may have drawn its blinking cursor before pulling this signal.
+    -- Erase it at the old position before redrawing the prompt on a new line.
+    self:echo(false)
     local index = self.index
     self:move(-index)
+    -- Clear using the normal terminal colors; stderr paints even empty cells red.
+    io.write("\r\27[J")
     local output = failed and io.stderr or io.stdout
-    output:write("\r\27[J", message, "\n")
+    output:write(message, "\n")
     io.write(sh.expand(os.getenv("PS1") or "$ "), self.data)
     self.index = self.len
     self:move(index - self.len)
