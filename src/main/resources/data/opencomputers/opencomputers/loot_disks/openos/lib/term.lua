@@ -63,11 +63,10 @@ function term.internal.open(...)
   return window
 end
 
-local function create_cursor(history, ops)
-  local cursor = history or {}
-  cursor.hint = ops.hint or cursor.hint
+local function create_cursor(options)
+  local cursor = options or {}
 
-  local filter = ops.filter or cursor.filter
+  local filter = cursor.filter
   if filter then
     if type(filter) == "string" then
       local filter_text = filter
@@ -87,8 +86,8 @@ local function create_cursor(history, ops)
     end
   end
 
-  local pwchar = ops.pwchar or cursor.pwchar
-  local nobreak = ops.dobreak == false or cursor.dobreak == false
+  local pwchar = cursor.pwchar
+  local nobreak = cursor.dobreak == false
   if pwchar or nobreak then
     if type(pwchar) == "string" then
       local pwchar_text = pwchar
@@ -119,13 +118,10 @@ function term.write(value, wrap)
   tty.window.nowrap = previous_nowrap
 end
 
-function term.read(history, dobreak, hint, pwchar, filter)
-  tty.window.cursor = create_cursor(history, {
-    dobreak = dobreak,
-    pwchar = pwchar,
-    filter = filter,
-    hint = hint
-  })
+function term.read(options, ...)
+  assert(select("#", ...) == 0, "term.read expects an options table")
+  checkArg(1, options, "table", "nil")
+  tty.window.cursor = create_cursor(options)
   return io.stdin:readLine(false)
 end
 

@@ -120,7 +120,7 @@ if options['c'] and (options['e'] or options['d']) and (#args == 1) then
   end
 
   io.write("gpg: enter password: ")
-  local aesKey = data.md5(term.read(nil, nil, nil, "*"))
+  local aesKey = data.md5(term.read({pwchar="*"}))
   local checkValue = data.sha256(aesKey)
 
   if options['e'] then
