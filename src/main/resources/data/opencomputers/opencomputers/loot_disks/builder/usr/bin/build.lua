@@ -67,7 +67,7 @@ for z = offset + 1, offset + count do
 end
 
 do
-  local path = fs.path(process.running())
+  local path = fs.path(process.info().path)
   local stateFile = io.open(fs.concat(path, ".state"))
   if stateFile then
     print("State file found, loading...")
@@ -96,7 +96,7 @@ print("Starting in 3 seconds...")
 os.sleep(3)
 
 local function save()
-  local path = fs.path(process.running())
+  local path = fs.path(process.info().path)
   local stateFile, reason = io.open(fs.concat(path, ".state"), "w")
   if not stateFile then
     io.stderr:write("Failed saving state: " .. tostring(reason))
@@ -270,5 +270,5 @@ while true do
 end
 
 file:close()
-fs.remove(fs.concat(fs.path(process.running()), ".state"))
+fs.remove(fs.concat(fs.path(process.info().path), ".state"))
 print("Done!")
