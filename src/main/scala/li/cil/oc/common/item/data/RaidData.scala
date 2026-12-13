@@ -23,7 +23,7 @@ class RaidData extends ItemData(Constants.BlockName.Raid) {
   }
 
   override def saveData(holder: MutableDataComponentHolder): Unit = {
-    holder.setComponent(OCComponents.CONTENTS, disks.map(ImmutableItemStack.copyOf).toList)
+    holder.setComponent(OCComponents.COMPONENTS, disks.map(ImmutableItemStack.copyOf).toList)
     holder.setComponent(OCComponents.LABEL, label)
   }
 }
