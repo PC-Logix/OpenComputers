@@ -10,14 +10,6 @@ function robot.name()
   return component.robot.name()
 end
 
-function robot.level()
-  if component.isAvailable("experience") then
-    return component.experience.level()
-  else
-    return 0
-  end
-end
-
 function robot.getLightColor()
   return component.robot.getLightColor()
 end
