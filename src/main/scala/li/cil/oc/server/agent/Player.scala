@@ -177,7 +177,7 @@ class Player(val agent: internal.Agent) extends FakePlayer(agent.getEnvironmentL
     val itemsDropped = adjacentItems.asScala --= itemsBefore
     if (itemsDropped.nonEmpty) {
       for (drop <- itemsDropped) {
-        drop.setDefaultPickUpDelay()
+        drop.setNoPickUpDelay()
         drop.playerTouch(this)
       }
     }
