@@ -4,6 +4,8 @@ import com.mojang.serialization.MapCodec
 import li.cil.oc.common.block.Cable.CODEC
 import li.cil.oc.common.block.property.PropertyCableConnection
 import li.cil.oc.integration.multipart.ModCBMultipart
+import li.cil.oc.integration.mekanism.ModMekanism
+import li.cil.oc.integration.Mods
 import li.cil.oc.common.blockentity
 import li.cil.oc.common.capabilities.Capabilities
 import li.cil.oc.util.{Color, ItemColorizer}
@@ -156,6 +158,7 @@ object Cable {
   private def hasNetworkNode(tileEntity: TileEntity, side: Direction): Boolean = {
     if (tileEntity != null) {
       if (tileEntity.isInstanceOf[blockentity.RobotProxy]) return false
+      if (Mods.Mekanism.isModAvailable && ModMekanism.isTransmitter(tileEntity)) return false
 
       val level = tileEntity.getLevel
       val pos = tileEntity.getBlockPos

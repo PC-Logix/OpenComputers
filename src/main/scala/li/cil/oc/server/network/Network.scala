@@ -9,6 +9,8 @@ import li.cil.oc.api.network.{Node => ImmutableNode}
 import li.cil.oc.common.{Capabilities => OCCapabilities}
 import li.cil.oc.common.blockentity
 import li.cil.oc.integration.multipart.ModCBMultipart
+import li.cil.oc.integration.mekanism.ModMekanism
+import li.cil.oc.integration.Mods
 import li.cil.oc.server.network.Component
 import li.cil.oc.server.network.ComponentConnector
 import li.cil.oc.server.network.Connector
@@ -495,6 +497,9 @@ object Network extends api.detail.NetworkAPI {
 
   def getNetworkNode(tileEntity: BlockEntity, side: Direction): Option[ImmutableNode] = {
     if (tileEntity != null) {
+      // Mekanism transmitters expose an OC component on every cable segment.
+      // Treat them as power transport, not as network devices.
+      if (Mods.Mekanism.isModAvailable && ModMekanism.isTransmitter(tileEntity)) return None
       val level = tileEntity.getLevel
       val pos = tileEntity.getBlockPos
       if (level != null) {
