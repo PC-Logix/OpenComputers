@@ -1,0 +1,176 @@
+name: Crash report
+description: "Some kind of unexpected behaviour that causes a crash"
+labels: ["crash"]
+body:
+  - type: textarea
+    attributes:
+      label: What happened
+      description: >
+        Please describe the issue in as much detail as posible.
+        Explain what happened.
+    validations:
+      required: true
+
+  - type: upload
+    attributes:
+      label: Screenshots or files showing what happened
+      description: Upload screenshots or other files that help explain what happened.
+    validations:
+      required: false
+
+  - type: textarea
+    attributes:
+      label: What should have happened
+      description: >
+        Please describe what you belive should have happened.
+        if possible should not be a simple "Not what did" style response
+    validations:
+      required: true
+
+  - type: upload
+    attributes:
+      label: Screenshots or files showing what should have happened
+      description: Upload screenshots or other files that help explain the expected behavior.
+    validations:
+      required: false
+
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      description: >
+        Please provide steps to reproduce the issue.
+        If you cannot reproduce the issue, please explain how often it occurs and under what circumstances.
+    validations:
+      required: true
+
+  - type: dropdown
+    attributes:
+      label: Minecraft Version
+      options:
+        - 1.21.1
+        # add more minecraft versions here after releasing them
+    validations:
+      required: true
+
+  - type: input
+    attributes:
+      label: Neoforge Version
+      description: >
+        Please provide the Neoforge version you are using.
+    validations:
+      required: true
+
+  - type: input
+    attributes:
+      label: OpenComputers Version
+      description: >
+        Please provide the OpenComputers version you are using (full name of the mod jar file).
+    validations:
+      required: true
+
+  - type: input
+    attributes:
+      label: java Version
+      description: >
+        Please provide the java version you are using.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Modpack
+      description: >
+        Please specify the modpack you were using when the issue occured (modlist).
+    validations:
+      required: false
+
+  - type: input
+    attributes:
+      label: Operating System
+      description: >
+        Please provide the operating system you are using.
+    validations:
+      required: true
+  
+  - type: dropdown
+    attributes:
+      label: Singleplayer or Multiplayer
+      options:
+        - Singleplayer
+        - Multiplayer
+    validations:
+      required: true
+  
+  - type: dropdown
+    attributes:
+      label: If Multiplayer, dedicatede or integrated?
+      options:
+        - Not multiplayer
+        - Dedicated
+        - Integrated
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: If Multiplayer, serverside modlist?
+      description: >
+        Please provide the server side modlist if this is a multiplayer issue.
+    validations:
+      required: false
+
+  - type: input
+    attributes:
+      label: Latest log
+      description: >
+        We need your latest log for additional information about why the bug may have occured.
+        you can find this file in the \"`logs`\" folder within your minecraft profile named \"`latest.log`\"
+        Please upload the file to https://mclo.gs/ and put the link here.
+        Do **NOT** paste the *contents* of the file here, doing so will make it very difficult to read and diagnose this issue.
+    validations:
+      required: true
+
+  - type: input
+    attributes:
+      label: Crash log
+      description: >
+        We need your crash log for additional information about why the crash may have occured.
+        you can find this file in the \"`crash-reports`\" folder within your minecraft profile named somethign alog the lines of \"`crash-YYYY-MM-DD_HH-MM-SS.txt`\"
+        Please upload the file to https://mclo.gs/ and put the link here.
+        Do **NOT** paste the *contents* of the file here, doing so will make it very difficult to read and diagnose this issue.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Additional information
+      description: >
+        Include anything else that may help, such as a minimal world or save,
+        a reproduction video or screenshots, affected OpenComputers components,
+        whether the issue started after an update, or whether it still occurs
+        with only the required dependencies installed.
+    validations:
+      required: false
+
+  - type: upload
+    attributes:
+      label: Additional files
+      description: Upload any other helpful files, such as a minimal world or save, screenshots, or a reproduction video.
+    validations:
+      required: false
+
+  - type: checkboxes
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the existing issues for duplicates.
+          required: true
+        - label: I included the exact Minecraft, Forge, and OpenComputers versions.
+          required: true
+        - label: I included clear reproduction steps.
+          required: true
+        - label: I attached the relevant log/crash report or provided a full mclo.gs link.
+          required: true
+        - label: I removed private information from attached logs (used mclo.gs).
+          required: true
+        - label: I tested whether the issue occurs without unrelated mods, if practical.
+          required: false
