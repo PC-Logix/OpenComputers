@@ -17,7 +17,7 @@ class AudioSession(
                     val sampleRate: Int,
                     val channels: Int,
                     val format: Int,
-                    val pos: Vec3,
+                    initialPos: Vec3,
                     val encodedDfpwm: Boolean = false,
                     val streamGain: Float = 1f
                   ) {
@@ -31,6 +31,7 @@ class AudioSession(
   private val nativeBuffers = mutable.ArrayBuffer.empty[Int]
   private val dfpwmDecoder = if (encodedDfpwm) new DFPWM() else null
   private val pcmDigest = MessageDigest.getInstance("SHA-256")
+  @volatile private var pos = initialPos
   private var appendedBytes = 0L
   @volatile var loop: Boolean = false
 
@@ -38,6 +39,8 @@ class AudioSession(
   @volatile private var alBuffer: Int = -1
   @volatile private var isPlayCalled: Boolean = false
   @volatile private var finished: Boolean = false
+
+  def setPosition(position: Vec3): Unit = pos = position
 
   def append(data: Array[Byte]): Unit = {
     if (!isPlayCalled) {

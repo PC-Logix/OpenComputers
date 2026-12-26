@@ -122,6 +122,7 @@ object PacketType extends Enumeration {
   TapeAudioStart,
 
   FileDrop,
+  AudioPosition,
 
   EndOfList = Value
 }

@@ -164,6 +164,7 @@ class TapeDrive(pos: BlockPos, state: BlockState)
   private var speed = 1.0
   private var volume = 1.0
   private var activeAudio = Seq.empty[AudioRouter.Session]
+  private var lastAudioPositions = Map.empty[Int, net.minecraft.world.phys.Vec3]
 
   /** Small synchronized state value used by the tape-drive GUI. */
   def guiState: Int = state match {
@@ -251,6 +252,15 @@ class TapeDrive(pos: BlockPos, state: BlockState)
   override def updateEntity(): Unit = {
     super.updateEntity()
     if (getLevel == null || getLevel.isClientSide || state == Stopped) return
+    if (state == Playing && activeAudio.nonEmpty) {
+      activeAudio.foreach { case (host, handle) =>
+        val physical = li.cil.oc.util.SableCompat.physicalPosition(host)
+        if (lastAudioPositions.get(handle).forall(_.distanceToSqr(physical) > 0.01)) {
+          li.cil.oc.server.PacketSender.sendAudioPosition(host, handle)
+          lastAudioPositions += handle -> physical
+        }
+      }
+    }
     tape match {
       case Some(stack) =>
         val old = cursor
@@ -278,6 +288,9 @@ class TapeDrive(pos: BlockPos, state: BlockState)
       // Computronics 1.12 transported the encoded 1024-byte packets and kept
       // the stateful AsieLib decoder on the client. Preserve that entire path.
       activeAudio = AudioRouter.playDfpwm(this, encoded, (DfpwmSampleRate * speed).toInt, volume.toFloat)
+      lastAudioPositions = activeAudio.map { case (host, handle) =>
+        handle -> li.cil.oc.util.SableCompat.physicalPosition(host)
+      }.toMap
       if (activeAudio.nonEmpty) { state = Playing; setChanged() }
       activeAudio.nonEmpty
     }

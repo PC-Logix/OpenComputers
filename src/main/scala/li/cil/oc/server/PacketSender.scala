@@ -93,6 +93,19 @@ object PacketSender {
     sendToAudioListeners(host, pb)
   }
 
+  /** Position updates must also reach listeners that heard the start before the source moved away. */
+  def sendAudioPosition(host: EnvironmentHost, sessionId: Int): Unit = {
+    val level = host.getEnvironmentLevel
+    if (level == null) return
+    val physical = SableCompat.physicalPosition(host)
+    val pb = new SimplePacketBuilder(PacketType.AudioPosition)
+    pb.writeInt(sessionId)
+    pb.writeDouble(physical.x); pb.writeDouble(physical.y); pb.writeDouble(physical.z)
+    ServerLifecycleHooks.getCurrentServer.getPlayerList.getPlayers.asScala
+      .filter(_.level.dimension == level.dimension)
+      .foreach(pb.sendToPlayer)
+  }
+
   def sendAudioChunk(host: EnvironmentHost, sessionId: Int, data: Array[Byte]): Unit = {
     val pb = new CompressedPacketBuilder(PacketType.AudioChunk)
     pb.writeInt(sessionId)

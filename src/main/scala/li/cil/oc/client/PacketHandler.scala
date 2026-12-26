@@ -129,6 +129,7 @@ object PacketHandler extends CommonPacketHandler {
       case PacketType.AudioClose  => onAudioClose(p)
       case PacketType.AudioSetLoop => onAudioSetLoop(p)
       case PacketType.TapeAudioStart => onTapeAudioStart(p)
+      case PacketType.AudioPosition => onAudioPosition(p)
       case PacketType.ChargerState => onChargerState(p)
       case PacketType.ClientLog => onClientLog(p)
       case PacketType.Clipboard => onClipboard(p)
@@ -225,6 +226,14 @@ object PacketHandler extends CommonPacketHandler {
     audioSessions.synchronized {
       audioSessions.remove(handle).foreach(_.cleanup())
       audioSessions(handle) = session
+    }
+  }
+
+  def onAudioPosition(p: PacketParser): Unit = {
+    val handle = p.readInt()
+    val pos = new Vec3(p.readDouble(), p.readDouble(), p.readDouble())
+    audioSessions.synchronized {
+      audioSessions.get(handle).foreach(_.setPosition(pos))
     }
   }
 
