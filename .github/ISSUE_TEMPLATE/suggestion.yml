@@ -1,0 +1,26 @@
+name: Suggestion or feature request
+description: Suggest a new feature or an improvement to OpenComputers
+title: "[Suggestion]: "
+body:
+  - type: markdown
+    attributes:
+      value: Please search existing issues before posting a suggestion or feature request.
+
+  - type: textarea
+    attributes:
+      label: What would you like to add or change?
+      description: Describe the feature or improvement you have in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Why would this be useful?
+      description: Describe the problem it solves or how you would use it.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Additional information
+      description: Include examples, alternatives, or related issues if helpful.
