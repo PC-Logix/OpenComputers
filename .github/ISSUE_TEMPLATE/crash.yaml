@@ -66,16 +66,28 @@ body:
 
   - type: input
     attributes:
-      label: Crash report or log link
+      label: Latest log
       description: >
-        If a crash report was generated, link the full report from https://mclo.gs/.
-        Otherwise, link the relevant latest.log if available. You can also attach
-        a redacted report or log below. Please do not paste its contents here.
+        Provide the full latest.log from your Minecraft profile's logs folder.
+        Paste a https://mclo.gs/ link here, or attach the redacted log below and write
+        "Attached" here. Do not paste the log contents into this field.
+    validations:
+      required: true
+
+  - type: input
+    attributes:
+      label: Crash report
+      description: >
+        If Minecraft generated a report in the crash-reports folder, paste a
+        https://mclo.gs/ link here or attach the redacted report below and write
+        "Attached" here. If no report was generated, say so here.
+    validations:
+      required: true
 
   - type: upload
     attributes:
       label: Supporting files
-      description: Attach redacted crash reports, logs, screenshots, or other helpful files.
+      description: Attach redacted logs, crash reports, screenshots, or other helpful files.
 
   - type: textarea
     attributes:
